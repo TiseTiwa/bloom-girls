@@ -1,46 +1,74 @@
 const express = require('express');
 const router = express.Router();
 const multer = require('multer');
-const path = require('path');
+const cloudinary = require('cloudinary').v2;
 const { protect } = require('../middleware/auth');
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, path.join(__dirname, '../uploads'));
-  },
-  filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-    cb(null, uniqueSuffix + path.extname(file.originalname));
-  },
+// Configure Cloudinary
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-const fileFilter = (req, file, cb) => {
-  const allowed = /jpeg|jpg|png|gif|webp|svg/;
-  const extname = allowed.test(path.extname(file.originalname).toLowerCase());
-  const mimetype = allowed.test(file.mimetype);
-
-  if (mimetype && extname) {
-    return cb(null, true);
-  }
-  cb(new Error('Only image files are allowed'));
-};
-
+// Use memory storage — file stays in RAM, gets sent straight to Cloudinary
 const upload = multer({
-  storage,
-  fileFilter,
+  storage: multer.memoryStorage(),
+  fileFilter: (req, file, cb) => {
+    const allowed = /jpeg|jpg|png|gif|webp|svg/;
+    const extOk = allowed.test(file.originalname.toLowerCase().split('.').pop());
+    const mimeOk = allowed.test(file.mimetype);
+    if (mimeOk && extOk) return cb(null, true);
+    cb(new Error('Only image files are allowed'));
+  },
   limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
 });
 
 // POST /api/upload — admin only
-router.post('/', protect, upload.single('image'), (req, res) => {
+router.post('/', protect, upload.single('image'), async (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: 'No file uploaded' });
   }
 
-  res.json({
-    url: `/uploads/${req.file.filename}`,
-    filename: req.file.filename,
-  });
+  try {
+    // Upload buffer to Cloudinary
+    const result = await new Promise((resolve, reject) => {
+      const stream = cloudinary.uploader.upload_stream(
+        {
+          folder: 'bloom-girls',
+          resource_type: 'image',
+          transformation: [
+            { quality: 'auto', fetch_format: 'auto' },
+          ],
+        },
+        (error, result) => {
+          if (error) reject(error);
+          else resolve(result);
+        }
+      );
+      stream.end(req.file.buffer);
+    });
+
+    res.json({
+      url: result.secure_url,
+      publicId: result.public_id,
+      filename: req.file.originalname,
+    });
+  } catch (error) {
+    console.error('Cloudinary upload error:', error);
+    res.status(500).json({ error: 'Image upload failed' });
+  }
+});
+
+// DELETE /api/upload/:publicId — admin only (optional cleanup)
+router.delete('/:publicId(*)', protect, async (req, res) => {
+  try {
+    await cloudinary.uploader.destroy(req.params.publicId);
+    res.json({ message: 'Image deleted' });
+  } catch (error) {
+    console.error('Cloudinary delete error:', error);
+    res.status(500).json({ error: 'Failed to delete image' });
+  }
 });
 
 module.exports = router;

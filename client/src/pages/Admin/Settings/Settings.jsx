@@ -97,10 +97,6 @@ const Settings = () => {
     const [uploading, setUploading] = useState(false);
     const [dragOver, setDragOver] = useState(false);
 
-    const apiBase = import.meta.env.VITE_API_URL
-      ? import.meta.env.VITE_API_URL.replace('/api', '')
-      : '';
-
     const handleUpload = async (file) => {
       if (!file) return;
       if (file.size > 5 * 1024 * 1024) {
@@ -136,7 +132,7 @@ const Settings = () => {
         {val ? (
           <div className="relative inline-block">
             <img
-              src={val.startsWith('http') ? val : `${apiBase}${val}`}
+              src={val}
               alt={label}
               className="w-full max-w-sm h-40 object-cover rounded-lg border border-gray-200"
             />
