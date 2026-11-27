@@ -1,0 +1,95 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-bloom-ivory text-bloom-plum font-body;
+    line-height: 1.7;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading;
+    line-height: 1.2;
+  }
+
+  ::selection {
+    background-color: #D9B6BD;
+    color: #5C4658;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center px-8 py-3.5 bg-bloom-dusty-rose text-bloom-plum font-body text-sm font-medium tracking-wide rounded-full transition-all duration-300;
+  }
+  .btn-primary:hover {
+    @apply bg-bloom-mauve text-white shadow-lg;
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center px-8 py-3.5 border-2 border-bloom-dusty-rose text-bloom-plum font-body text-sm font-medium tracking-wide rounded-full transition-all duration-300;
+  }
+  .btn-secondary:hover {
+    @apply bg-bloom-dusty-rose text-white;
+  }
+
+  .section-label {
+    @apply text-xs uppercase tracking-[0.2em] text-bloom-mauve font-body font-medium;
+  }
+
+  .section-heading {
+    @apply font-heading text-3xl md:text-4xl lg:text-5xl text-bloom-plum font-light;
+  }
+
+  .card {
+    @apply bg-white/80 backdrop-blur-sm rounded-2xl border border-bloom-rose-border p-6 md:p-8 transition-all duration-300;
+  }
+  .card:hover {
+    @apply shadow-lg border-bloom-dusty-rose/40;
+    transform: translateY(-2px);
+  }
+
+  .input-field {
+    @apply w-full px-4 py-3 bg-bloom-warm-white border border-bloom-rose-border rounded-xl text-bloom-plum placeholder-bloom-cocoa/50 font-body text-sm transition-all duration-300;
+  }
+  .input-field:focus {
+    @apply outline-none border-bloom-mauve ring-2 ring-bloom-lavender/30;
+  }
+
+  .page-container {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F8F4EF;
+}
+::-webkit-scrollbar-thumb {
+  background: #D9B6BD;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #B994A8;
+}
