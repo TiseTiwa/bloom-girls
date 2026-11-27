@@ -9,7 +9,13 @@ const settingsSchema = new mongoose.Schema({
     },
     ctaPrimary: { type: String, default: 'Find Your Place Here' },
     ctaSecondary: { type: String, default: 'Discover Bloom Girls' },
-    image: { type: String, default: '' },
+    backgroundImage: { type: String, default: '' },
+  },
+  images: {
+    logo: { type: String, default: '' },
+    aboutHero: { type: String, default: '' },
+    communityHero: { type: String, default: '' },
+    ogImage: { type: String, default: '' },
   },
   brand: {
     tagline: { type: String, default: 'You can breathe here.' },

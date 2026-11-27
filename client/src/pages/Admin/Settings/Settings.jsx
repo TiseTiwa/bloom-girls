@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import api from '../../../services/api';
-import { HiOutlineSave, HiOutlineRefresh } from 'react-icons/hi';
+import { HiOutlineSave, HiOutlineRefresh, HiOutlinePhotograph, HiOutlineX } from 'react-icons/hi';
 
 const tabs = [
   { id: 'hero', label: 'Hero' },
+  { id: 'images', label: 'Images' },
   { id: 'brand', label: 'Brand' },
   { id: 'welcome', label: 'Welcome Letter' },
   { id: 'contact', label: 'Contact Info' },
@@ -24,7 +25,7 @@ const Settings = () => {
   useEffect(() => {
     api
       .get('/admin/settings')
-      .then((res) => setSettings(res.data))
+      .then((res) => setSettings(res.data.settings || res.data))
       .catch(() => alert('Failed to load settings'))
       .finally(() => setLoading(false));
   }, []);
@@ -34,7 +35,7 @@ const Settings = () => {
     setMessage('');
     try {
       const res = await api.put('/admin/settings', settings);
-      setSettings(res.data);
+      setSettings(res.data.settings || res.data);
       setMessage('Settings saved successfully!');
       setTimeout(() => setMessage(''), 3000);
     } catch (err) {
@@ -58,12 +59,15 @@ const Settings = () => {
     });
   };
 
-  const Field = ({ label, path, type = 'text', rows, hint }) => {
+  const getVal = (path) => {
     const keys = path.split('.');
     let val = settings;
     for (const k of keys) val = val?.[k];
-    val = val || '';
+    return val || '';
+  };
 
+  const Field = ({ label, path, type = 'text', rows, hint }) => {
+    const val = getVal(path);
     return (
       <div className="mb-4">
         <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
@@ -82,6 +86,116 @@ const Settings = () => {
             className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-bloom-dusty-rose/30 focus:border-bloom-dusty-rose"
           />
         )}
+        {hint && <p className="text-xs text-gray-400 mt-1">{hint}</p>}
+      </div>
+    );
+  };
+
+  const ImageUpload = ({ label, path, hint, recommended }) => {
+    const val = getVal(path);
+    const fileRef = useRef(null);
+    const [uploading, setUploading] = useState(false);
+    const [dragOver, setDragOver] = useState(false);
+
+    const apiBase = import.meta.env.VITE_API_URL
+      ? import.meta.env.VITE_API_URL.replace('/api', '')
+      : '';
+
+    const handleUpload = async (file) => {
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        alert('File must be under 5MB');
+        return;
+      }
+      setUploading(true);
+      try {
+        const formData = new FormData();
+        formData.append('image', file);
+        const res = await api.post('/upload', formData, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        });
+        update(path, res.data.url);
+      } catch (err) {
+        alert('Upload failed — ' + (err.response?.data?.error || 'try again'));
+      } finally {
+        setUploading(false);
+      }
+    };
+
+    const handleDrop = (e) => {
+      e.preventDefault();
+      setDragOver(false);
+      const file = e.dataTransfer.files[0];
+      if (file && file.type.startsWith('image/')) handleUpload(file);
+    };
+
+    return (
+      <div className="mb-6">
+        <label className="block text-sm font-medium text-gray-700 mb-2">{label}</label>
+
+        {val ? (
+          <div className="relative inline-block">
+            <img
+              src={val.startsWith('http') ? val : `${apiBase}${val}`}
+              alt={label}
+              className="w-full max-w-sm h-40 object-cover rounded-lg border border-gray-200"
+            />
+            <button
+              onClick={() => update(path, '')}
+              className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600 shadow-sm"
+              title="Remove image"
+            >
+              <HiOutlineX className="w-4 h-4" />
+            </button>
+          </div>
+        ) : (
+          <div
+            onClick={() => fileRef.current?.click()}
+            onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={handleDrop}
+            className={`w-full max-w-sm h-40 border-2 border-dashed rounded-lg flex flex-col items-center justify-center cursor-pointer transition-colors ${
+              dragOver
+                ? 'border-bloom-dusty-rose bg-bloom-dusty-rose/5'
+                : 'border-gray-200 hover:border-bloom-dusty-rose/50 hover:bg-gray-50'
+            }`}
+          >
+            {uploading ? (
+              <div className="flex flex-col items-center gap-2">
+                <div className="w-6 h-6 border-2 border-bloom-dusty-rose/30 border-t-bloom-dusty-rose rounded-full animate-spin" />
+                <span className="text-xs text-gray-500">Uploading...</span>
+              </div>
+            ) : (
+              <>
+                <HiOutlinePhotograph className="w-8 h-8 text-gray-300 mb-2" />
+                <span className="text-xs text-gray-500">Click or drag image here</span>
+                {recommended && (
+                  <span className="text-xs text-gray-400 mt-1">{recommended}</span>
+                )}
+              </>
+            )}
+          </div>
+        )}
+
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/jpeg,image/png,image/gif,image/webp,image/svg+xml"
+          className="hidden"
+          onChange={(e) => handleUpload(e.target.files[0])}
+        />
+
+        {/* Manual URL fallback */}
+        <div className="mt-2">
+          <input
+            type="text"
+            value={val}
+            onChange={(e) => update(path, e.target.value)}
+            placeholder="Or paste an image URL..."
+            className="w-full max-w-sm px-3 py-1.5 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-bloom-dusty-rose/30 focus:border-bloom-dusty-rose"
+          />
+        </div>
+
         {hint && <p className="text-xs text-gray-400 mt-1">{hint}</p>}
       </div>
     );
@@ -154,11 +268,46 @@ const Settings = () => {
         {activeTab === 'hero' && (
           <div>
             <h3 className="font-medium text-gray-900 mb-4">Hero Section</h3>
-            <Field label="Title" path="hero.title" />
-            <Field label="Subtitle" path="hero.subtitle" rows={2} />
-            <Field label="CTA Text" path="hero.ctaText" />
-            <Field label="CTA Link" path="hero.ctaLink" />
-            <Field label="Background Image URL" path="hero.backgroundImage" hint="Leave empty for default gradient" />
+            <Field label="Headline" path="hero.headline" />
+            <Field label="Subtext" path="hero.subtext" rows={3} />
+            <Field label="Primary CTA Text" path="hero.ctaPrimary" />
+            <Field label="Secondary CTA Text" path="hero.ctaSecondary" />
+            <ImageUpload
+              label="Hero Background Image"
+              path="hero.backgroundImage"
+              hint="Leave empty for the default gradient background"
+              recommended="Recommended: 1920×1080px"
+            />
+          </div>
+        )}
+
+        {activeTab === 'images' && (
+          <div>
+            <h3 className="font-medium text-gray-900 mb-4">Site Images</h3>
+            <p className="text-sm text-gray-500 mb-6">
+              Upload images used across the website. Click to upload or drag and drop. Max 5MB per image.
+            </p>
+            <ImageUpload
+              label="Site Logo"
+              path="images.logo"
+              recommended="Recommended: 200×60px, PNG with transparency"
+            />
+            <ImageUpload
+              label="About Page Hero Image"
+              path="images.aboutHero"
+              recommended="Recommended: 1200×600px"
+            />
+            <ImageUpload
+              label="Community Page Hero Image"
+              path="images.communityHero"
+              recommended="Recommended: 1200×600px"
+            />
+            <ImageUpload
+              label="OG / Social Share Image"
+              path="images.ogImage"
+              hint="Shown when the site is shared on social media"
+              recommended="Recommended: 1200×630px"
+            />
           </div>
         )}
 
@@ -185,7 +334,6 @@ const Settings = () => {
             <h3 className="font-medium text-gray-900 mb-4">Contact Information</h3>
             <Field label="Email Address" path="contact.email" type="email" />
             <Field label="Phone" path="contact.phone" />
-            <Field label="Address" path="contact.address" />
           </div>
         )}
 
@@ -229,7 +377,7 @@ const Settings = () => {
             <h3 className="font-medium text-gray-900 mb-4">Membership Invitation Email</h3>
             <Field
               label="Invitation Message"
-              path="membershipInvitationMessage"
+              path="membership.invitationMessage"
               rows={8}
               hint="Included in the approval email sent to accepted members"
             />
@@ -240,8 +388,7 @@ const Settings = () => {
           <div>
             <h3 className="font-medium text-gray-900 mb-4">SEO Settings</h3>
             <Field label="Site Title" path="seo.siteTitle" />
-            <Field label="Meta Description" path="seo.metaDescription" rows={3} />
-            <Field label="OG Image URL" path="seo.ogImage" hint="Recommended: 1200x630px" />
+            <Field label="Meta Description" path="seo.siteDescription" rows={3} />
           </div>
         )}
       </div>
