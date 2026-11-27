@@ -1,7 +1,19 @@
 import axios from 'axios';
 
+// Determine API base URL:
+// 1. Use VITE_API_URL if set (best case — env var baked at build time)
+// 2. If in production (not localhost), fall back to Render backend
+// 3. In local dev, use '/api' (Vite proxy handles it)
+const getBaseURL = () => {
+  if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL;
+  if (typeof window !== 'undefined' && window.location.hostname !== 'localhost') {
+    return 'https://bloom-girls.onrender.com/api';
+  }
+  return '/api';
+};
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL: getBaseURL(),
   headers: { 'Content-Type': 'application/json' },
 });
 
