@@ -1,9 +1,10 @@
 const mongoose = require('mongoose');
 
 const applicationSchema = new mongoose.Schema({
-  fullName: {
+  // Section 4 — Member Information
+  preferredName: {
     type: String,
-    required: [true, 'Full name is required'],
+    required: [true, 'Please tell us what you would like to be called'],
     trim: true,
   },
   email: {
@@ -12,12 +13,22 @@ const applicationSchema = new mongoose.Schema({
     lowercase: true,
     trim: true,
   },
+  phoneContact: {
+    type: String,
+    required: [true, 'Phone contact is required'],
+    trim: true,
+  },
   ageRange: {
     type: String,
     required: [true, 'Age range is required'],
     enum: ['13-15', '16-17', '18-24', '25-34', '35+'],
   },
-  country: {
+  residesInLagos: {
+    type: String,
+    required: [true, 'Please let us know if you reside in Lagos'],
+    enum: ['yes', 'no'],
+  },
+  areaOrNeighbourhood: {
     type: String,
     trim: true,
   },
@@ -43,6 +54,48 @@ const applicationSchema = new mongoose.Schema({
     type: String,
     trim: true,
   },
+
+  // Section 5 — Talents, Skills & Volunteering
+  volunteerInterest: {
+    type: String,
+    enum: [
+      'Yes, I\'d love to volunteer!',
+      'I\'d love to, but I\'d like to know more about the opportunities first.',
+      'I\'m interested in learning a skill before volunteering.',
+      'Not at the moment, but perhaps in the future.',
+    ],
+  },
+  talentsOrSkills: {
+    type: String,
+    trim: true,
+    maxlength: 1000,
+  },
+  volunteerAreas: [{
+    type: String,
+    enum: [
+      'Creative & Graphics Design',
+      'Writing & Content Creation',
+      'Social Media & Communications',
+      'Photography & Videography',
+      'Media & Video Editing',
+      'Worship & Music',
+      'Event Planning & Coordination',
+      'Technical & Website Support',
+      'Teaching, Facilitation & Skill Sharing',
+      'Welfare & Member Support',
+      'Prayer & Spiritual Support',
+      'Administration & Organisation',
+      'I\'m open to wherever I\'m needed.',
+      'Other',
+    ],
+  }],
+  skillsToLearn: {
+    type: String,
+    trim: true,
+    maxlength: 1000,
+  },
+
+  // Agreements
   agreedToGuidelines: {
     type: Boolean,
     required: [true, 'You must agree to the community guidelines'],
@@ -51,6 +104,8 @@ const applicationSchema = new mongoose.Schema({
     type: Boolean,
     required: [true, 'You must agree to the privacy policy'],
   },
+
+  // Admin fields
   status: {
     type: String,
     enum: [
@@ -78,6 +133,16 @@ const applicationSchema = new mongoose.Schema({
   moreInfoRequest: {
     type: String,
     default: '',
+  },
+
+  // Legacy field — kept for backward compatibility with old applications
+  fullName: {
+    type: String,
+    trim: true,
+  },
+  country: {
+    type: String,
+    trim: true,
   },
 }, { timestamps: true });
 

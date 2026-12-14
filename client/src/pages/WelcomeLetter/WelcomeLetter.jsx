@@ -12,7 +12,9 @@ You can breathe here.
 
 Bloom Girls is a home for all. A place to bloom in the process. It is a safe space for girls to break out of their shells, a community where girls can become who they are meant to be.
 
-We are glad you found your way here.`,
+We are glad you found your way here.
+
+We have a welcome letter and a member handbook to help you understand our community better. You can explore them whenever you're ready. There's no pressure to read everything immediately.`,
 };
 
 const WelcomeLetter = () => {
@@ -70,8 +72,15 @@ const WelcomeLetter = () => {
                 ))}
               </div>
 
+              {/* Closing message */}
+              <div className="mt-8 text-center">
+                <p className="font-heading text-lg text-bloom-mauve italic">
+                  You are welcome. YOU CAN BREATHE HERE. 🤍
+                </p>
+              </div>
+
               {/* Decorative bottom */}
-              <div className="mt-10 pt-8 border-t border-bloom-rose-border/50 text-center">
+              <div className="mt-8 pt-8 border-t border-bloom-rose-border/50 text-center">
                 <span className="text-2xl">🌹</span>
               </div>
             </div>
@@ -79,8 +88,69 @@ const WelcomeLetter = () => {
         </div>
       </section>
 
-      {/* Mission & Values */}
+      {/* Important Member Resources */}
       <section className="py-20 md:py-28 bg-bloom-warm-white">
+        <div className="page-container max-w-3xl mx-auto">
+          <FadeIn className="text-center mb-12">
+            <p className="section-label mb-4">Important Resources</p>
+            <h2 className="section-heading">
+              Explore at{' '}
+              <span className="italic text-bloom-mauve">your own pace.</span>
+            </h2>
+            <p className="text-bloom-brown mt-4 leading-relaxed max-w-xl mx-auto">
+              We have put together a few resources to help you understand our community
+              better. Take your time — there is no pressure to read everything right away.
+            </p>
+          </FadeIn>
+
+          <div className="grid sm:grid-cols-2 gap-6">
+            <FadeIn delay={0.08}>
+              <a
+                href="https://drive.google.com/file/d/1CIdhpdYM_SrIoVk0YblhhjBU4i_lx4to/view?usp=drivesdk"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block bg-bloom-ivory rounded-2xl border border-bloom-rose-border/40 p-6 md:p-8 hover:border-bloom-dusty-rose/60 hover:shadow-md transition-all duration-300 group"
+              >
+                <span className="text-3xl block mb-4">💌</span>
+                <h3 className="font-heading text-xl text-bloom-plum mb-2 group-hover:text-bloom-mauve transition-colors">
+                  Dear Bloom Girl
+                </h3>
+                <p className="text-sm text-bloom-brown leading-relaxed">
+                  An open letter to every girl who finds her way into the community.
+                  Written with love, just for you.
+                </p>
+                <span className="inline-block mt-4 text-sm text-bloom-mauve font-medium group-hover:underline">
+                  Read the letter →
+                </span>
+              </a>
+            </FadeIn>
+
+            <FadeIn delay={0.16}>
+              <a
+                href="https://drive.google.com/file/d/1vahXJDmEKG5hcBp2TQiNthanajnHCxvB/view?usp=drivesdk"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block bg-bloom-ivory rounded-2xl border border-bloom-rose-border/40 p-6 md:p-8 hover:border-bloom-dusty-rose/60 hover:shadow-md transition-all duration-300 group"
+              >
+                <span className="text-3xl block mb-4">📖</span>
+                <h3 className="font-heading text-xl text-bloom-plum mb-2 group-hover:text-bloom-mauve transition-colors">
+                  Member Handbook
+                </h3>
+                <p className="text-sm text-bloom-brown leading-relaxed">
+                  A guide explaining the community, its values, expectations, and how
+                  members do life together.
+                </p>
+                <span className="inline-block mt-4 text-sm text-bloom-mauve font-medium group-hover:underline">
+                  Read the handbook →
+                </span>
+              </a>
+            </FadeIn>
+          </div>
+        </div>
+      </section>
+
+      {/* Mission & Values */}
+      <section className="py-20 md:py-28 bg-bloom-ivory">
         <div className="page-container max-w-3xl mx-auto">
           <FadeIn className="text-center mb-16">
             <p className="section-label mb-4">What We Believe</p>
@@ -114,7 +184,7 @@ const WelcomeLetter = () => {
               },
             ].map((value, i) => (
               <FadeIn key={value.title} delay={i * 0.08}>
-                <div className="bg-bloom-ivory rounded-2xl border border-bloom-rose-border/40 p-6 md:p-8">
+                <div className="bg-bloom-warm-white rounded-2xl border border-bloom-rose-border/40 p-6 md:p-8">
                   <h3 className="font-heading text-xl text-bloom-plum mb-2 italic">
                     {value.title}
                   </h3>
@@ -129,7 +199,7 @@ const WelcomeLetter = () => {
       </section>
 
       {/* What to Expect */}
-      <section className="py-20 md:py-28 bg-bloom-ivory">
+      <section className="py-20 md:py-28 bg-bloom-warm-white">
         <div className="page-container max-w-3xl mx-auto text-center">
           <FadeIn>
             <p className="section-label mb-4">What to Expect</p>
@@ -149,7 +219,7 @@ const WelcomeLetter = () => {
               { emoji: '🫶', text: 'A place where you are loved, exactly as you are.' },
             ].map((item, i) => (
               <FadeIn key={item.text} delay={i * 0.06}>
-                <div className="flex items-start gap-4 bg-bloom-warm-white rounded-xl border border-bloom-rose-border/30 p-5">
+                <div className="flex items-start gap-4 bg-bloom-ivory rounded-xl border border-bloom-rose-border/30 p-5">
                   <span className="text-xl mt-0.5">{item.emoji}</span>
                   <p className="text-sm text-bloom-brown leading-relaxed">{item.text}</p>
                 </div>

@@ -104,7 +104,7 @@ const Applications = () => {
                 <tbody className="divide-y divide-gray-50">
                   {applications.map((app) => (
                     <tr key={app._id} className="hover:bg-gray-50/50 transition-colors">
-                      <td className="px-6 py-4 font-medium text-gray-900">{app.fullName}</td>
+                      <td className="px-6 py-4 font-medium text-gray-900">{app.preferredName || app.fullName}</td>
                       <td className="px-6 py-4 text-gray-600">{app.email}</td>
                       <td className="px-6 py-4 text-gray-600">{app.ageRange}</td>
                       <td className="px-6 py-4">
@@ -136,7 +136,7 @@ const Applications = () => {
                 >
                   <div className="flex items-start justify-between gap-3 mb-2">
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-gray-900 truncate">{app.fullName}</p>
+                      <p className="text-sm font-medium text-gray-900 truncate">{app.preferredName || app.fullName}</p>
                       <p className="text-xs text-gray-500 truncate">{app.email}</p>
                     </div>
                     <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium shrink-0 ${statusColors[app.status] || 'bg-gray-50 text-gray-600'}`}>

@@ -19,17 +19,47 @@ const interestOptions = [
   'Community Events',
 ];
 
+const volunteerChoices = [
+  "Yes, I'd love to volunteer!",
+  "I'd love to, but I'd like to know more about the opportunities first.",
+  "I'm interested in learning a skill before volunteering.",
+  'Not at the moment, but perhaps in the future.',
+];
+
+const volunteerAreaOptions = [
+  'Creative & Graphics Design',
+  'Writing & Content Creation',
+  'Social Media & Communications',
+  'Photography & Videography',
+  'Media & Video Editing',
+  'Worship & Music',
+  'Event Planning & Coordination',
+  'Technical & Website Support',
+  'Teaching, Facilitation & Skill Sharing',
+  'Welfare & Member Support',
+  'Prayer & Spiritual Support',
+  'Administration & Organisation',
+  "I'm open to wherever I'm needed.",
+  'Other',
+];
+
 const schema = z.object({
-  fullName: z.string().min(2, 'Please enter your full name'),
+  preferredName: z.string().min(2, 'Please tell us what you would like to be called'),
   email: z.string().email('Please enter a valid email address'),
+  phoneContact: z.string().min(7, 'Please enter a valid phone number'),
   ageRange: z.string().min(1, 'Please select your age range'),
-  country: z.string().optional(),
+  residesInLagos: z.string().min(1, 'Please let us know if you reside in Lagos'),
+  areaOrNeighbourhood: z.string().optional(),
   reasonToJoin: z
     .string()
     .min(10, 'Please share a little more about why you would like to join')
     .max(1000, 'Please keep your response under 1000 characters'),
   interests: z.array(z.string()).min(1, 'Please select at least one interest'),
   howDidYouHear: z.string().optional(),
+  volunteerInterest: z.string().optional(),
+  talentsOrSkills: z.string().max(1000).optional(),
+  volunteerAreas: z.array(z.string()).optional(),
+  skillsToLearn: z.string().max(1000).optional(),
   agreedToGuidelines: z.literal(true, {
     errorMap: () => ({ message: 'You must agree to the community guidelines' }),
   }),
@@ -51,30 +81,42 @@ const Membership = () => {
   } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
-      fullName: '',
+      preferredName: '',
       email: '',
+      phoneContact: '',
       ageRange: '',
-      country: '',
+      residesInLagos: '',
+      areaOrNeighbourhood: '',
       reasonToJoin: '',
       interests: [],
       howDidYouHear: '',
+      volunteerInterest: '',
+      talentsOrSkills: '',
+      volunteerAreas: [],
+      skillsToLearn: '',
       agreedToGuidelines: false,
       agreedToPrivacy: false,
     },
   });
 
   const selectedInterests = watch('interests') || [];
+  const selectedVolunteerAreas = watch('volunteerAreas') || [];
 
   const toggleInterest = (interest) => {
     const current = selectedInterests;
     if (current.includes(interest)) {
-      setValue(
-        'interests',
-        current.filter((i) => i !== interest),
-        { shouldValidate: true }
-      );
+      setValue('interests', current.filter((i) => i !== interest), { shouldValidate: true });
     } else {
       setValue('interests', [...current, interest], { shouldValidate: true });
+    }
+  };
+
+  const toggleVolunteerArea = (area) => {
+    const current = selectedVolunteerAreas;
+    if (current.includes(area)) {
+      setValue('volunteerAreas', current.filter((a) => a !== area), { shouldValidate: true });
+    } else {
+      setValue('volunteerAreas', [...current, area], { shouldValidate: true });
     }
   };
 
@@ -167,19 +209,26 @@ const Membership = () => {
                   )}
 
                   <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-                    {/* Full Name */}
+                    {/* ─── SECTION: About You ─── */}
+                    <div className="pb-2">
+                      <h3 className="font-heading text-lg text-bloom-plum mb-1">About You</h3>
+                      <p className="text-xs text-bloom-cocoa/60">We would love to get to know you a little.</p>
+                    </div>
+
+                    {/* Preferred Name */}
                     <div>
                       <label className="block text-sm font-medium text-bloom-plum mb-1.5">
-                        Full Name *
+                        Preferred Name *
                       </label>
+                      <p className="text-xs text-bloom-cocoa/60 mb-2">What would you like us to call you?</p>
                       <input
-                        {...register('fullName')}
+                        {...register('preferredName')}
                         className="input-field"
-                        placeholder="Your full name"
+                        placeholder="Your preferred name"
                       />
-                      {errors.fullName && (
+                      {errors.preferredName && (
                         <p className="mt-1.5 text-xs text-bloom-dusty-rose">
-                          {errors.fullName.message}
+                          {errors.preferredName.message}
                         </p>
                       )}
                     </div>
@@ -198,6 +247,27 @@ const Membership = () => {
                       {errors.email && (
                         <p className="mt-1.5 text-xs text-bloom-dusty-rose">
                           {errors.email.message}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Phone Contact */}
+                    <div>
+                      <label className="block text-sm font-medium text-bloom-plum mb-1.5">
+                        Phone Contact *
+                      </label>
+                      <p className="text-xs text-bloom-cocoa/60 mb-2">
+                        Preferably a number connected to WhatsApp.
+                      </p>
+                      <input
+                        {...register('phoneContact')}
+                        type="tel"
+                        className="input-field"
+                        placeholder="+234 ..."
+                      />
+                      {errors.phoneContact && (
+                        <p className="mt-1.5 text-xs text-bloom-dusty-rose">
+                          {errors.phoneContact.message}
                         </p>
                       )}
                     </div>
@@ -222,15 +292,53 @@ const Membership = () => {
                       )}
                     </div>
 
-                    {/* Country */}
+                    {/* Location — Lagos */}
                     <div>
                       <label className="block text-sm font-medium text-bloom-plum mb-1.5">
-                        Country
+                        Do you reside in Lagos? *
                       </label>
+                      <p className="text-xs text-bloom-cocoa/60 mb-2">
+                        This helps us plan physical gatherings and meet-ups.
+                      </p>
+                      <div className="flex gap-4">
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="radio"
+                            {...register('residesInLagos')}
+                            value="yes"
+                            className="w-4 h-4 accent-bloom-mauve"
+                          />
+                          <span className="text-sm text-bloom-brown">Yes</span>
+                        </label>
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="radio"
+                            {...register('residesInLagos')}
+                            value="no"
+                            className="w-4 h-4 accent-bloom-mauve"
+                          />
+                          <span className="text-sm text-bloom-brown">No</span>
+                        </label>
+                      </div>
+                      {errors.residesInLagos && (
+                        <p className="mt-1.5 text-xs text-bloom-dusty-rose">
+                          {errors.residesInLagos.message}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Area or Neighbourhood */}
+                    <div>
+                      <label className="block text-sm font-medium text-bloom-plum mb-1.5">
+                        Area or Neighbourhood
+                      </label>
+                      <p className="text-xs text-bloom-cocoa/60 mb-2">
+                        Share your area and city/state. This helps us plan activities near you. You do not need to provide your exact address.
+                      </p>
                       <input
-                        {...register('country')}
+                        {...register('areaOrNeighbourhood')}
                         className="input-field"
-                        placeholder="Where are you based?"
+                        placeholder="e.g. Lekki, Lagos"
                       />
                     </div>
 
@@ -295,8 +403,99 @@ const Membership = () => {
                       />
                     </div>
 
-                    {/* Agreements */}
-                    <div className="space-y-3 pt-2">
+                    {/* ─── SECTION: Talents, Skills & Volunteering ─── */}
+                    <div className="pt-6 pb-2 border-t border-bloom-rose-border/40">
+                      <h3 className="font-heading text-lg text-bloom-plum mb-1">
+                        Talents, Skills & Volunteering 🌷
+                      </h3>
+                      <p className="text-sm text-bloom-brown leading-relaxed">
+                        Do you have a skill you'd love to contribute, or something you'd love to learn? We'd love to know!
+                        Whether you're willing to volunteer, share your talents, or develop new skills, there's room for you to grow and contribute here.
+                      </p>
+                      <p className="text-xs text-bloom-cocoa/60 mt-1">
+                        All fields in this section are optional. No pressure at all.
+                      </p>
+                    </div>
+
+                    {/* Volunteer Interest */}
+                    <div>
+                      <label className="block text-sm font-medium text-bloom-plum mb-3">
+                        Would you be interested in volunteering or serving in any capacity within Bloom Girls?
+                      </label>
+                      <div className="space-y-2">
+                        {volunteerChoices.map((choice) => (
+                          <label
+                            key={choice}
+                            className="flex items-start gap-3 cursor-pointer p-3 rounded-xl border border-bloom-rose-border/40 hover:border-bloom-dusty-rose/50 transition-colors"
+                          >
+                            <input
+                              type="radio"
+                              {...register('volunteerInterest')}
+                              value={choice}
+                              className="mt-0.5 w-4 h-4 accent-bloom-mauve"
+                            />
+                            <span className="text-sm text-bloom-brown leading-relaxed">
+                              {choice}
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Talents or Skills */}
+                    <div>
+                      <label className="block text-sm font-medium text-bloom-plum mb-1.5">
+                        Do you have any talents or skills you'd love to contribute to Bloom Girls?
+                      </label>
+                      <textarea
+                        {...register('talentsOrSkills')}
+                        className="input-field min-h-[80px] resize-y"
+                        placeholder="e.g. graphic design, singing, writing, baking..."
+                      />
+                    </div>
+
+                    {/* Volunteer Areas */}
+                    <div>
+                      <label className="block text-sm font-medium text-bloom-plum mb-3">
+                        Which areas would you be interested in volunteering, learning, or contributing to?
+                      </label>
+                      <p className="text-xs text-bloom-cocoa/60 mb-3">Select all that apply.</p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        {volunteerAreaOptions.map((area) => {
+                          const isSelected = selectedVolunteerAreas.includes(area);
+                          return (
+                            <button
+                              key={area}
+                              type="button"
+                              onClick={() => toggleVolunteerArea(area)}
+                              className={`text-left text-sm px-4 py-3 rounded-xl border transition-all duration-200 ${
+                                isSelected
+                                  ? 'bg-bloom-dusty-rose/15 border-bloom-dusty-rose text-bloom-plum font-medium'
+                                  : 'bg-bloom-warm-white border-bloom-rose-border text-bloom-brown hover:border-bloom-dusty-rose/50'
+                              }`}
+                            >
+                              <span className="mr-2">{isSelected ? '✓' : '○'}</span>
+                              {area}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Skills to Learn */}
+                    <div>
+                      <label className="block text-sm font-medium text-bloom-plum mb-1.5">
+                        Are there any skills you'd love to learn or develop?
+                      </label>
+                      <textarea
+                        {...register('skillsToLearn')}
+                        className="input-field min-h-[80px] resize-y"
+                        placeholder="e.g. public speaking, photography, coding..."
+                      />
+                    </div>
+
+                    {/* ─── Agreements ─── */}
+                    <div className="space-y-3 pt-4 border-t border-bloom-rose-border/40">
                       <label className="flex items-start gap-3 cursor-pointer group">
                         <input
                           type="checkbox"

@@ -49,6 +49,9 @@ const ApplicationDetail = () => {
   if (loading) return <div className="p-12 text-center text-gray-400">Loading...</div>;
   if (!application) return <div className="p-12 text-center text-gray-400">Application not found</div>;
 
+  // Use preferredName if available, fall back to fullName for older applications
+  const displayName = application.preferredName || application.fullName || 'No name';
+
   return (
     <div className="max-w-3xl">
       <button onClick={() => navigate('/admin/applications')} className="text-sm text-bloom-mauve hover:text-bloom-plum mb-6 inline-block">
@@ -58,7 +61,7 @@ const ApplicationDetail = () => {
       <div className="bg-white rounded-xl border border-gray-100 p-6 mb-6">
         <div className="flex items-start justify-between mb-6">
           <div>
-            <h1 className="text-2xl font-semibold text-gray-900">{application.fullName}</h1>
+            <h1 className="text-2xl font-semibold text-gray-900">{displayName}</h1>
             <p className="text-gray-500 mt-1">{application.email}</p>
           </div>
           <span className={`text-xs px-3 py-1.5 rounded-full font-medium border ${statusColors[application.status] || 'bg-gray-50 text-gray-600'}`}>
@@ -66,15 +69,35 @@ const ApplicationDetail = () => {
           </span>
         </div>
 
+        {/* Basic Info Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
           <div>
             <label className="text-xs text-gray-400 uppercase tracking-wider">Age Range</label>
             <p className="text-gray-900 mt-1">{application.ageRange}</p>
           </div>
+          {application.phoneContact && (
+            <div>
+              <label className="text-xs text-gray-400 uppercase tracking-wider">Phone Contact</label>
+              <p className="text-gray-900 mt-1">{application.phoneContact}</p>
+            </div>
+          )}
           <div>
-            <label className="text-xs text-gray-400 uppercase tracking-wider">Country</label>
-            <p className="text-gray-900 mt-1">{application.country}</p>
+            <label className="text-xs text-gray-400 uppercase tracking-wider">Resides in Lagos</label>
+            <p className="text-gray-900 mt-1">{application.residesInLagos === 'yes' ? 'Yes' : application.residesInLagos === 'no' ? 'No' : application.country || '—'}</p>
           </div>
+          {application.areaOrNeighbourhood && (
+            <div>
+              <label className="text-xs text-gray-400 uppercase tracking-wider">Area / Neighbourhood</label>
+              <p className="text-gray-900 mt-1">{application.areaOrNeighbourhood}</p>
+            </div>
+          )}
+          {/* Legacy country field for old applications */}
+          {!application.residesInLagos && application.country && (
+            <div>
+              <label className="text-xs text-gray-400 uppercase tracking-wider">Country</label>
+              <p className="text-gray-900 mt-1">{application.country}</p>
+            </div>
+          )}
           <div>
             <label className="text-xs text-gray-400 uppercase tracking-wider">Applied</label>
             <p className="text-gray-900 mt-1">{new Date(application.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
@@ -87,11 +110,13 @@ const ApplicationDetail = () => {
           )}
         </div>
 
+        {/* Reason to Join */}
         <div className="mb-6">
           <label className="text-xs text-gray-400 uppercase tracking-wider">Reason to Join</label>
           <p className="text-gray-900 mt-2 leading-relaxed">{application.reasonToJoin}</p>
         </div>
 
+        {/* Interests */}
         <div className="mb-6">
           <label className="text-xs text-gray-400 uppercase tracking-wider">Interests</label>
           <div className="flex flex-wrap gap-2 mt-2">
@@ -102,7 +127,56 @@ const ApplicationDetail = () => {
             ))}
           </div>
         </div>
+
+        {/* How did you hear */}
+        {application.howDidYouHear && (
+          <div className="mb-6">
+            <label className="text-xs text-gray-400 uppercase tracking-wider">How Did You Hear About Us</label>
+            <p className="text-gray-900 mt-2">{application.howDidYouHear}</p>
+          </div>
+        )}
       </div>
+
+      {/* Volunteering Section */}
+      {(application.volunteerInterest || application.talentsOrSkills || (application.volunteerAreas && application.volunteerAreas.length > 0) || application.skillsToLearn) && (
+        <div className="bg-white rounded-xl border border-gray-100 p-6 mb-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">Talents, Skills & Volunteering</h2>
+
+          {application.volunteerInterest && (
+            <div className="mb-4">
+              <label className="text-xs text-gray-400 uppercase tracking-wider">Volunteer Interest</label>
+              <p className="text-gray-900 mt-2">{application.volunteerInterest}</p>
+            </div>
+          )}
+
+          {application.talentsOrSkills && (
+            <div className="mb-4">
+              <label className="text-xs text-gray-400 uppercase tracking-wider">Talents & Skills</label>
+              <p className="text-gray-900 mt-2 leading-relaxed">{application.talentsOrSkills}</p>
+            </div>
+          )}
+
+          {application.volunteerAreas && application.volunteerAreas.length > 0 && (
+            <div className="mb-4">
+              <label className="text-xs text-gray-400 uppercase tracking-wider">Volunteer Areas</label>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {application.volunteerAreas.map((area) => (
+                  <span key={area} className="text-xs px-3 py-1 bg-purple-50 text-purple-700 rounded-full">
+                    {area}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {application.skillsToLearn && (
+            <div className="mb-4">
+              <label className="text-xs text-gray-400 uppercase tracking-wider">Skills to Learn</label>
+              <p className="text-gray-900 mt-2 leading-relaxed">{application.skillsToLearn}</p>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Admin Notes & Actions */}
       <div className="bg-white rounded-xl border border-gray-100 p-6">

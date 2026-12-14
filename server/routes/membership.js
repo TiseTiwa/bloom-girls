@@ -7,15 +7,26 @@ const { sendEmail, templates } = require('../services/emailService');
 router.post('/apply', async (req, res, next) => {
   try {
     const {
-      fullName,
+      // New fields from brief
+      preferredName,
+      phoneContact,
+      residesInLagos,
+      areaOrNeighbourhood,
+      volunteerInterest,
+      talentsOrSkills,
+      volunteerAreas,
+      skillsToLearn,
+      // Core fields
       email,
       ageRange,
-      country,
       reasonToJoin,
       interests,
       howDidYouHear,
       agreedToGuidelines,
       agreedToPrivacy,
+      // Legacy fields (backward compat)
+      fullName,
+      country,
     } = req.body;
 
     // Check for existing application
@@ -31,20 +42,29 @@ router.post('/apply', async (req, res, next) => {
     }
 
     const application = await MembershipApplication.create({
-      fullName,
+      preferredName,
+      phoneContact,
+      residesInLagos,
+      areaOrNeighbourhood,
+      volunteerInterest,
+      talentsOrSkills,
+      volunteerAreas,
+      skillsToLearn,
       email,
       ageRange,
-      country,
       reasonToJoin,
       interests,
       howDidYouHear,
       agreedToGuidelines,
       agreedToPrivacy,
+      fullName,
+      country,
     });
 
-    // Send confirmation email
+    // Send confirmation email — use preferredName, fall back to fullName
+    const displayName = preferredName || fullName || 'Bloom Girl';
     try {
-      const emailData = templates.registrationReceived(fullName);
+      const emailData = templates.registrationReceived(displayName);
       await sendEmail({ to: email, ...emailData });
     } catch (emailError) {
       console.error('Failed to send confirmation email:', emailError.message);
